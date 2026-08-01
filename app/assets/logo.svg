@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Fitness app mark: emerald dumbbell on the app's zinc-950 dark ground. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#18181b"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="55%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <!-- dumbbell, rotated for energy -->
+  <g transform="rotate(-45 512 512)">
+    <!-- bar -->
+    <rect x="352" y="482" width="320" height="60" rx="30" fill="url(#metal)"/>
+    <!-- inner collars -->
+    <rect x="316" y="442" width="56" height="140" rx="26" fill="url(#metal)"/>
+    <rect x="652" y="442" width="56" height="140" rx="26" fill="url(#metal)"/>
+    <!-- outer plates -->
+    <rect x="228" y="392" width="80" height="240" rx="34" fill="url(#metal)"/>
+    <rect x="716" y="392" width="80" height="240" rx="34" fill="url(#metal)"/>
+  </g>
+</svg>

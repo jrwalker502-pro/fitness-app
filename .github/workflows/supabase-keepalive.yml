@@ -1,0 +1,47 @@
+name: Supabase keep-alive
+
+# Supabase's free tier pauses a project after ~7 days with no activity
+# (that's what happened 2026-07-31). This pings the REST endpoint twice a
+# week so the project never sleeps. Runs on GitHub's servers — James's PC
+# does NOT need to be on.
+#
+# SETUP (one time, see fitness-app/docs/keep-alive-setup.md):
+#   1. Push this repo to GitHub.
+#   2. Repo → Settings → Secrets and variables → Actions → New repository secret:
+#        SUPABASE_URL       = https://khzexornoqbkirykiibm.supabase.co
+#        SUPABASE_ANON_KEY  = (the publishable key from app/.env.local)
+#   3. Actions tab → enable workflows. Use "Run workflow" to test it once.
+
+on:
+  schedule:
+    # 09:00 UTC every Monday and Thursday (~2x/week, well inside the 7-day window)
+    - cron: "0 9 * * 1,4"
+  workflow_dispatch: # lets you run it manually from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST endpoint
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL / SUPABASE_ANON_KEY secrets are not set."
+            exit 1
+          fi
+          # A real authenticated query against a real table = genuine DB activity.
+          # (Hitting only the API root can be served without touching Postgres.)
+          code=$(curl -sS -o /tmp/out.txt -w "%{http_code}" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/health_days?select=id&limit=1")
+          echo "HTTP $code"
+          head -c 300 /tmp/out.txt || true
+          # 200 = ok. 401/403 = RLS refused an anonymous read, which STILL proves
+          # the database answered (i.e. it's awake) — treat as success.
+          case "$code" in
+            200|401|403) echo "Project is awake."; exit 0 ;;
+            *) echo "::error::Unexpected status $code — project may be paused."; exit 1 ;;
+          esac

@@ -1,0 +1,219 @@
+{
+  "verdicts": [
+    {
+      "claim": "Google Fit APIs (incl. REST) are being deprecated: verbatim banner \"The Google Fit APIs, including the Google Fit REST API, will be deprecated in 2026. As of May 1, 2024, developers cannot sign up to use these APIs.\" Migration guide says supported until end of 2026; migrate to Health Connect (mobile/step apps) or Google Health API (cloud).",
+      "holdsUp": true,
+      "confidence": "high",
+      "correction": "Confirmed at both primary sources. developers.google.com/fit/rest returns the exact banner: \"The Google Fit APIs, including the Google Fit REST API, will be deprecated in 2026. As of May 1, 2024, developers cannot sign up to use these APIs.\" The migration guide (developer.android.com/health-and-fitness/health-connect/migration/fit) states verbatim \"The Google Fit APIs will be supported until the end of 2026\" and in a caution box \"The Google Fit API (including the REST API) will only be supported until the end of 2026.\" Recommended migration confirmed: Health Connect for step-tracking/mobile-first apps, Google Health API for cloud-based integrations. All three VERIFIED dates hold: signup cutoff May 1 2024, deprecation year 2026, support ends end of 2026. Minor note: sources give no more granular per-API shutdown day/month, matching the claim."
+    },
+    {
+      "claim": "@capgo/capacitor-health (v8, 8.9.3, actively maintained, read+write Health Connect + HealthKit) at github.com/Cap-go/capacitor-health; ubie-oss capacitor-health-connect (0.7.0) has insertRecords but is stale (2024-08-29) with no ExerciseSession type; mley/capacitor-health and @devmaxime/capacitor-health-connect are read-only options; writing workout/exercise sessions = not supported (false).",
+      "holdsUp": true,
+      "confidence": "high",
+      "correction": "Confirmed at primary sources. npm registry: @capgo/capacitor-health latest=8.9.3, modified 2026-07-11T10:58:31Z, repo git+https://github.com/Cap-go/capacitor-health.git, desc \"interact with data from Apple HealthKit and Health Connect\" — supports write via saveSample() (read+write). capacitor-health-connect latest=0.7.0, last publish 2024-08-29T05:27:30Z (stale), author Yuku Kotani/ubie-oss, README documents insertRecords() and 14 metric record types with NO ExerciseSession. mley plugin = npm capacitor-health (repo mley/capacitor-health, v8.1.2) and @devmaxime/capacitor-health-connect (v1.1.0) both exist. IMPORTANT CAVEAT (matches the claim's \"(false)\"): NEITHER plugin can WRITE workout/exercise sessions — @capgo's README explicitly marks Workout sessions read-only (queryWorkouts() only), and ubie-oss has no ExerciseSession type. So for a fitness app needing to write exercise sessions to Health Connect, none of these off-the-shelf plugins do it; you'd need a fork/native code."
+    },
+    {
+      "claim": "For a fitness app: @capacitor-mlkit/barcode-scanning (Capawesome ML Kit, Google ML Kit on Android+iOS) is the recommended, actively-maintained barcode pick with a May 2026 release; @capacitor-community/barcode-scanner is deprecated/archived read-only since Oct 10 2024 with named successor @capacitor/barcode-scanner (ionic-team); Open Food Facts reads are free/no-key (User-Agent AppName/Version (ContactEmail), v3 barcode endpoint, 15 req/min product and 10 req/min search, full-text not in main API); USDA FoodData Central is free/CC0 but requires a data.gov key (1,000 req/hr; DEMO_KEY 30/hr and 50/day; /foods/search plus /food/{fdcId}; X-RateLimit headers; 429 on overage).",
+      "holdsUp": true,
+      "confidence": "high",
+      "correction": "Confirmed at primary sources. (1) github.com/capawesome-team/capacitor-mlkit contains @capacitor-mlkit/barcode-scanning, latest release 8.1.0 dated May 7 2026, actively maintained (Capacitor 7, 128 releases), ML Kit SDK on Android+iOS. (2) github.com/capacitor-community/barcode-scanner README: \"archived by the owner on Oct 10, 2024\" and \"deprecated in favor of @capacitor/barcode-scanner (ionic-team/capacitor-barcode-scanner)\" — matches the claim exactly. (3) openfoodfacts.github.io/openfoodfacts-server/api: reads free, no key, User-Agent AppName/Version (ContactEmail), v3 product/[barcode].json endpoint, 15 req/min product + 10 req/min search, full-text NOT in main API (use Search-a-licious). (4) fdc.nal.usda.gov/api-guide: data.gov key required per request, 1,000 req/hr/IP, DEMO_KEY 30/hr + 50/day, CC0 1.0 public domain, /foods/search + /food/{fdcId}, X-RateLimit-Limit/Remaining headers, HTTP 429 on overage. Only unverifiable minor detail: exact api-key-signup form POST flow (api.data.gov/signup served a JS-loaded form), but the instant email-key mechanism is standard data.gov behavior and not contradicted."
+    },
+    {
+      "claim": "exercises-dataset (hasaneyldrm/exercises-dataset): hasAnimations=true, hasThumbnails=true; animations are per-exercise 180x180 GIFs under videos/ referenced by relative gif_url (e.g. \"videos/0001-2gPfomN.gif\"); thumbnails are 180x180 JPGs under images/ referenced by image (e.g. \"images/0001-2gPfomN.jpg\"); filename pattern {id}-{media_id}.{ext}; both committed binary assets self-hosted, not external CDN, dataset stores only relative repo paths.",
+      "holdsUp": true,
+      "confidence": "high",
+      "correction": "Confirmed at primary source https://github.com/hasaneyldrm/exercises-dataset (data/exercises.json + images/ and videos/ directory listings, verified on main 2026-07-13). First record exactly: \"image\":\"images/0001-2gPfomN.jpg\", \"gif_url\":\"videos/0001-2gPfomN.gif\"; all 1,324 records use relative images/*.jpg and videos/*.gif paths (0 nulls); images/ holds committed .jpg, videos/ holds committed .gif; pattern {id}-{media_id}.{ext} holds. Two notes: (1) each record ALSO has a \"media_id\" field (e.g. \"2gPfomN\") the claim omits — non-contradicting. (2) Licensing risk: on 2026-06-30 commit 225b17d removed all bundled media and nulled these fields, citing \"multiple, conflicting ownership claims over the media\"; media is © Gym visual \"used with permission.\" main has since restored the bundled assets, so the claim is true today, but self-hosting these GIFs/JPGs carries contested-licensing exposure."
+    }
+  ],
+  "nutrition": {
+    "openFoodFacts": "FREE, no API key required for reads (VERIFIED at openfoodfacts.github.io/openfoodfacts-server/api). Open data under open-database license. Auth only needed for WRITE operations; reads just require a descriptive User-Agent header formatted `AppName/Version (ContactEmail)`. Barcode lookup IS the core endpoint: GET https://world.openfoodfacts.org/api/v3/product/{barcode}.json (staging: world.openfoodfacts.net). Coverage/limits: rate-limited to 15 req/min/IP for product reads and 10 req/min/IP for search; exceeding can get your IP banned. Full-text search is NOT in the main API (use Search-a-licious). For bulk (>a few hundred products) they tell you to download the CSV/JSONL dumps instead of hammering the API. Coverage is crowd-sourced/community-maintained, so completeness varies by region and product (strongest in EU); missing/incomplete records are common vs. a commercial DB.",
+    "usda": "FREE, public domain / CC0 (VERIFIED at fdc.nal.usda.gov/api-guide). Requires a data.gov API key on every request. Get the key: go to https://fdc.nal.usda.gov/api-key-signup (which posts to api.data.gov/signup) — submit first name, last name, and email; the key is emailed instantly, no cost/approval. Base endpoints: search = GET https://api.nal.usda.gov/fdc/v1/foods/search?query=...&api_key=KEY ; single food = https://api.nal.usda.gov/fdc/v1/food/{fdcId}?api_key=KEY . Rate limits: 1,000 requests/hour/IP on a real key; the shared DEMO_KEY is only 30/hour and 50/day. Over-limit returns HTTP 429 with a 1-hour block; monitor via X-RateLimit-Limit / X-RateLimit-Remaining response headers. Note: USDA is nutrient-detail-rich but is NOT primarily a barcode DB (branded foods have GTIN/UPC fields but it is not a scan-first source) — pair it with Open Food Facts for barcode scanning.",
+    "barcodePlugin": "@capacitor-mlkit/barcode-scanning — actively maintained (latest release May 2026, VERIFIED on GitHub), part of the Capawesome ML Kit collection; uses the phone camera via Google ML Kit on Android + iOS for fast continuous scanning of UPC/EAN/QR etc. This is the recommended pick. NOTE: the older @capacitor-community/barcode-scanner is DEPRECATED and archived (read-only since Oct 10 2024) — do not use it. Ionic's official @capacitor/barcode-scanner (github.com/ionic-team/capacitor-barcode-scanner) is the community plugin's named successor and is a valid lighter-weight alternative, but for a fitness app doing camera scanning, the ML Kit plugin is the stronger, more feature-complete choice.",
+    "barcodeVerifiedUrl": "https://github.com/capawesome-team/capacitor-mlkit (npm: https://www.npmjs.com/package/@capacitor-mlkit/barcode-scanning) — alternative: https://github.com/ionic-team/capacitor-barcode-scanner (npm @capacitor/barcode-scanner)",
+    "waterModel": "WaterLog entry (one row per drink event): { id: uuid, userId: string, amountMl: number, loggedAt: ISO-8601 timestamp, source?: 'manual'|'quick-add', note?: string }. Optional per-user config: { dailyGoalMl: number (e.g. 2500), defaultServingMl: number (e.g. 250) }. Daily total = SUM(amountMl) WHERE date(loggedAt)=today; progress % = total/dailyGoalMl. Store ml as the canonical unit and convert to oz/cups at display time. Quick-add buttons (e.g. +250ml, +500ml) just insert a WaterLog row. Simple, append-only, easy to sync.",
+    "supplementModel": "Two tables. Supplement (definition): { id: uuid, userId, name: string, dose: number, doseUnit: string (mg|g|IU|ml|capsule), scheduleTimes: string[] (e.g. ['08:00','20:00']) or frequency: 'daily'|'weekly'|{daysOfWeek:[1,3,5]}, active: boolean, notes?: string, createdAt }. SupplementLog (per-day taken record, append-only): { id: uuid, supplementId (FK), userId, scheduledFor: date, takenAt?: ISO timestamp (null = not yet taken/skipped), status: 'taken'|'skipped'|'pending', doseTaken?: number }. Today's checklist = for each active Supplement expand scheduleTimes for today, left-join SupplementLog on (supplementId, scheduledFor=today) to show taken/pending. Keeping the definition separate from the daily log gives you accurate adherence history even when the schedule later changes. Mirrors the WaterLog append-only pattern for consistent local storage + sync.",
+    "recommendation": "Concrete approach: (1) Barcode scanning — use @capacitor-mlkit/barcode-scanning (camera, maintained); avoid the deprecated community plugin. (2) On a successful scan, look the barcode up in Open Food Facts first (free, no key, barcode-native: /api/v3/product/{barcode}.json with a proper User-Agent) — it is your primary scan-to-food source. (3) For foods not in OFF or when the user searches by name for richer nutrient data, fall back to USDA FoodData Central (free key from api.data.gov, /fdc/v1/foods/search). Cache results locally so you stay well under OFF's 15 req/min and USDA's 1,000 req/hr limits, and store your api_key server-side/in an env-injected config rather than hardcoded in the app bundle. (4) Model water and supplements as append-only log tables (WaterLog, SupplementLog) plus lightweight config/definition rows — this keeps daily totals, adherence history, and offline-first sync simple. Net: zero data-cost stack (OFF + USDA + ML Kit are all free), no paid nutrition API needed to launch."
+  },
+  "dataset": {
+    "repoAccessible": true,
+    "format": "Single JSON array file at data/exercises.json (15,884,856 bytes / ~15.2 MB), one object per exercise, validated by a JSON Schema (draft 2020-12) at data/exercises.schema.json. Repo layout: data/ (exercises.json + exercises.schema.json), images/ (180x180 JPG thumbnails, committed in-repo), videos/ (180x180 animation GIFs, committed in-repo), index.html (14.8 MB self-contained client-side browser), setup.html (SQL + API code generator), README.md, LICENSE (MIT), NOTICE.md (media license). Media are actual committed files, not gitignored — verified raw fetch of images/0001-2gPfomN.jpg returned HTTP 200 / 6,108 bytes and videos/0001-2gPfomN.gif returned HTTP 200 / 92,828 bytes.",
+    "exerciseCount": "1324 (verified by parsing exercises.json: array length = 1324; every record has non-empty image and gif_url, and instructions in all 9 languages)",
+    "fields": [
+      "id (string, 4-digit zero-padded e.g. \"0001\")",
+      "name (string)",
+      "category (string, mirrors body_part)",
+      "body_part (string enum)",
+      "equipment (string)",
+      "instructions (object: per-language single-string, keys en/es/it/tr/ru/zh/hi/pl/ko)",
+      "instruction_steps (object: per-language array of step strings, same 9 keys)",
+      "muscle_group (string, primary synergist)",
+      "secondary_muscles (array of strings, never empty in data)",
+      "target (string, primary target muscle)",
+      "image (string path e.g. images/0001-2gPfomN.jpg)",
+      "gif_url (string path e.g. videos/0001-2gPfomN.gif)",
+      "media_id (string e.g. 2gPfomN)",
+      "created_at (string ISO-8601 e.g. 2026-03-18T12:31:32.854798+00:00)",
+      "attribution (string: '© Gym visual — https://gymvisual.com/')"
+    ],
+    "hasThumbnails": true,
+    "hasAnimations": true,
+    "muscleGroupsSample": [
+      "body_part enum (10): upper arms, upper legs, back, waist, chest, shoulders, lower legs, lower arms, cardio, neck",
+      "muscle_group field (29 distinct): shoulders, forearms, biceps, triceps, hamstrings, quadriceps, glutes, obliques, hip flexors, chest, trapezius, traps, deltoids, calves, ankles, core, lower back, rotator cuff, soleus, rhomboids, latissimus dorsi, lats, abdominals ...",
+      "target field (19 distinct): abs, pectorals, biceps, glutes, delts, triceps, upper back, lats, calves, quads, forearms, cardiovascular system, hamstrings, spine, traps, adductors, serratus anterior, abductors, levator scapulae"
+    ],
+    "equipmentSample": [
+      "body weight (325)",
+      "dumbbell (294)",
+      "cable (157)",
+      "barbell (154)",
+      "leverage machine (81)",
+      "band (54)",
+      "smith machine (48)",
+      "kettlebell (41)",
+      "weighted (36)",
+      "stability ball (28)",
+      "ez barbell (23)",
+      "assisted (15)",
+      "sled machine (15)",
+      "medicine ball (13)",
+      "rope (10)",
+      "roller (8)",
+      "resistance band (7)",
+      "bosu ball (3)",
+      "olympic barbell (2)",
+      "wheel roller (2)",
+      "upper body ergometer / skierg machine / hammer / stationary bike / tire / trap bar / elliptical machine / stepmill machine (1 each)"
+    ],
+    "animationSource": "Animations are per-exercise 180x180 animated GIFs stored inside the repo under videos/ and referenced by a relative path in the gif_url field (e.g. \\\"videos/0001-2gPfomN.gif\\\"). Thumbnails likewise are 180x180 JPGs under images/, referenced by the image field (e.g. \\\"images/0001-2gPfomN.jpg\\\"). Filenames follow the pattern {id}-{media_id}.{ext}. Both are committed binary assets (NOT external CDN/gymvisual URLs) — you self-host them; the dataset only stores relative repo paths.",
+    "license": "Dual license, verified from LICENSE and NOTICE.md. DATA (names, categories, body parts, equipment, targets, muscle groups, multilingual instructions) = MIT License, Copyright (c) 2026 Hasan Emir Yıldırım — free to use/modify/redistribute/sell with notice retained. MEDIA (the thumbnail JPGs and animation GIFs) = NOT MIT: property of Gym Visual (https://gymvisual.com/), redistributed in this repo by separate written permission at 180x180 only, must keep the '© Gym visual — https://gymvisual.com/' attribution, and governed by Gym Visual's Terms (https://gymvisual.com/content/3-terms-and-conditions-of-use). NOTICE.md explicitly states cloning the repo does NOT grant a media license — you must review Gym Visual's terms and obtain your own license where required.",
+    "importNotes": "Recommended Supabase/Postgres approach: (1) Create a table `exercises` with columns: id TEXT PRIMARY KEY (keep the zero-padded 4-digit string, do not cast to int or you lose padding), name TEXT NOT NULL, category TEXT, body_part TEXT, equipment TEXT, muscle_group TEXT, target TEXT, secondary_muscles TEXT[] (native Postgres array) or JSONB, instructions JSONB (the per-language string map), instruction_steps JSONB (per-language array-of-steps map), image TEXT, gif_url TEXT, media_id TEXT, attribution TEXT, created_at TIMESTAMPTZ. (2) Load: since it is one ~15MB JSON array, easiest is a small script (Node/psql) that reads exercises.json and bulk-inserts; or wrap the array as a single JSONB and expand with `jsonb_array_elements` + `INSERT ... SELECT`. (3) Media hosting: upload the images/ and videos/ folders to a Supabase Storage bucket (e.g. public bucket `exercise-media`), preserving filenames, then rewrite the image/gif_url paths to the Storage public URL (or store only the relative path and build the URL client-side). Do this only after confirming Gym Visual's terms permit your redistribution. (4) Optional normalization: split equipment / body_part / muscle_group / target into lookup tables with FKs if you need filter facets; add GIN indexes on instructions/secondary_muscles JSONB for search. setup.html in the repo also auto-generates ready-made SQL DDL for multiple databases if you want a starting point.",
+    "gaps": [
+      "NOTHING functionally missing for the app's five required fields — every one of the 1324 records HAS muscle group (muscle_group + target + body_part), equipment, instructions (English + 8 other languages, plus step arrays), a thumbnail (image), and an animation link (gif_url). Verified 0 records missing image, gif_url, or instructions.en.",
+      "The thumbnail is a static 180x180 JPG path, not inherently 'clickable' — your app supplies the click behavior (e.g. tap thumbnail -> open the gif animation). The dataset gives you both the still and the animated asset to wire that up; no video/MP4, only GIF.",
+      "Media resolution is capped at 180x180 only — small for large/hero displays; no higher-res assets exist in the repo.",
+      "LEGAL gap, not a data gap: the images and GIFs are Gym Visual's property under a repo-specific permission, NOT MIT. Redistributing them in your own app is not automatically licensed by cloning — you must review/obtain rights from Gym Visual. The instruction/metadata text is freely MIT.",
+      "No difficulty level, no rep/set recommendations, no exercise description/summary field, no video (MP4) format, and no explicit primary-vs-secondary muscle IDs beyond the string fields (muscle_group/target/secondary_muscles are free-text strings, not normalized IDs). muscle_group has 29 inconsistent values with near-duplicates (e.g. 'traps' vs 'trapezius', 'lats' vs 'latissimus dorsi') — normalize if you need clean facets.",
+      "Schema file formally declares only 6 instruction languages (en/es/it/tr/ru/zh) as required but allows additionalProperties; the actual data ships 9 languages (adds hi, pl, ko) for all 1324 records."
+    ]
+  },
+  "health": {
+    "healthConnectPlugin": "@capgo/capacitor-health (actively maintained, v8, read+write Health Connect + HealthKit). Alternative with insertRecords write support but stale (last publish 2024-08-29) and no ExerciseSession type: capacitor-health-connect by ubie-oss. Read-only options: mley/capacitor-health and @devmaxime/capacitor-health-connect.",
+    "healthConnectVerifiedUrl": "https://github.com/Cap-go/capacitor-health (npm: https://www.npmjs.com/package/@capgo/capacitor-health , latest 8.9.3, modified 2026-07-11). Also verified: https://github.com/ubie-oss/capacitor-health-connect (npm capacitor-health-connect 0.7.0).",
+    "healthConnectCanWriteWorkouts": false,
+    "healthConnectDataTypes": [
+      "steps (read+write)",
+      "distance (read+write)",
+      "active calories (read+write)",
+      "heartRate (read+write)",
+      "weight (read+write)",
+      "sleep (read+write)",
+      "respiratoryRate",
+      "oxygenSaturation",
+      "restingHeartRate",
+      "heartRateVariability",
+      "vo2Max",
+      "bloodPressure (systolic/diastolic)",
+      "bloodGlucose",
+      "bodyTemperature",
+      "height",
+      "flightsClimbed",
+      "bodyFat",
+      "basalBodyTemperature",
+      "basalCalories",
+      "totalCalories",
+      "mindfulness",
+      "workouts (READ-ONLY via queryWorkouts)",
+      "NOTE: NO hydration, NO nutrition in @capgo plugin; ubie-oss capacitor-health-connect writes 14 vitals/body types (Steps, Weight, ActiveCaloriesBurned, HeartRateSeries, BloodPressure, BloodGlucose, BodyFat, Height, RestingHeartRate, OxygenSaturation, RespiratoryRate, BodyTemperature, BasalBodyTemperature, BasalMetabolicRate) but also NO ExerciseSession/Hydration/Nutrition"
+    ],
+    "fitbitApiFree": true,
+    "fitbitOauth": "OAuth 2.0 Authorization Code Grant, and Authorization Code Grant with PKCE (recommended for native/mobile). Works from a mobile/hybrid app: native apps use a custom URL scheme as the redirect URI; must use SFSafariViewController (iOS) / Chrome Custom Tabs (Android) — WebView is explicitly prohibited. Verified at dev.fitbit.com application-design + oauth2-tutorial pages. Legacy Implicit Grant also exists but PKCE is the recommended flow.",
+    "fitbitScopes": [
+      "activity",
+      "nutrition",
+      "heartrate",
+      "weight",
+      "sleep",
+      "profile",
+      "location",
+      "settings",
+      "oxygen_saturation",
+      "respiratory_rate",
+      "cardio_fitness",
+      "electrocardiogram",
+      "social"
+    ],
+    "fitbitWriteSupport": "Read AND write (limited writes). Confirmed writable: activity/exercise logs via POST /1/user/[user-id]/activities.json (scope: activity), plus body weight/fat logs (scope: weight), food/nutrition logs (scope: nutrition), water/hydration logs, and sleep logs. Caveat: the 'Create Activity Log' endpoint logs a summary activity entry (activityId or name + duration/calories/distance) — it is NOT a rich GPS/interval workout upload. Personal-type app can only access/write the developer's own Fitbit account (and gets intraday for free). Free tier rate limit: 150 requests/hour/user.",
+    "samsungPath": "Samsung Health writes into Android Health Connect (has synced since Samsung Health v6.22.5, Oct 2022). Shared types: steps, exercise, heart rate, sleep. So the app reads Samsung data indirectly via the Health Connect plugin — there is no public Samsung Health SDK for general third-party devs (partner-gated). Caveats: (1) user must manually grant Samsung Health write permission to Health Connect AND enable the health-data-processing consent inside Samsung Health; (2) multiple users report intermittent 2026 sync bugs where steps/exercise stop writing to Health Connect after Samsung Health app updates (sleep still writes). Verified at developer.samsung.com/health/health-connect-faq.html.",
+    "googleFitStatus": "DEPRECATED. Official banner at developers.google.com/fit/rest verbatim: \"The Google Fit APIs, including the Google Fit REST API, will be deprecated in 2026. As of May 1, 2024, developers cannot sign up to use these APIs.\" The Android/Fit migration guide (developer.android.com/health-and-fitness/health-connect/migration/fit) states the Google Fit APIs (REST + Android Recording/History/Sensor/Session) \"will be supported until the end of 2026.\" No more granular per-API shutdown date is published; Google says contact them via the health-and-fitness dev center. Recommended migration: Health Connect for mobile/step-tracking apps (and Google's cloud 'Google Health API' for cloud-based integrations). VERIFIED dates: signup cutoff May 1 2024; support ends end of 2026.",
+    "recommendation": "v1 sync path: On Android, integrate Android Health Connect via @capgo/capacitor-health (actively maintained, Capacitor 8, MIT/free) as the single on-device hub. Samsung Health auto-writes steps/exercise/HR/sleep into Health Connect, so you read Samsung data through the same plugin — no Samsung SDK needed. Request read scopes (steps, workouts, heartRate, weight, sleep) and write scopes only for what you truly need (e.g. weight, steps). Do NOT build on Google Fit (dead end, no new signups, EOL end-2026). For Fitbit, add a separate OAuth 2.0 Authorization-Code-with-PKCE flow to the Fitbit Web API (free, custom-scheme redirect from the Capacitor app, in-app browser tab not WebView) to read Fitbit activity/HR/sleep/weight and, if desired, write summary activity logs. Accept two hard limits in v1: (a) writing true exercise/workout SESSIONS into Health Connect is NOT supported by any maintained Capacitor plugin (Capgo workouts=read-only; ubie-oss has no ExerciseSession type) — so v1 should READ workouts from Health Connect and, if it must push a workout somewhere, push it to Fitbit's activity-log endpoint instead; (b) hydration/nutrition writes to Health Connect are unavailable via these plugins — use Fitbit's nutrition/water endpoints for that.",
+    "risks": [
+      "Writing exercise/workout SESSIONS to Health Connect is unsupported by every maintained Capacitor plugin verified (Capgo = read-only workouts; ubie-oss = no ExerciseSession record type). Would require forking a plugin and adding native ExerciseSessionRecord insert code, or writing workouts to Fitbit instead.",
+      "Hydration and Nutrition are NOT writable/readable via @capgo/capacitor-health or ubie-oss capacitor-health-connect. Only Fitbit's Web API can log those.",
+      "The only plugin verified to support insertRecords for many body/vitals types (ubie-oss capacitor-health-connect) was last published 2024-08-29 — stale, may lag current Health Connect API and Capacitor 8; verify it builds before committing.",
+      "Samsung Health→Health Connect sync has documented intermittent failures in 2026 (steps/exercise stop writing after Samsung app updates) and requires the user to grant Samsung Health's Health Connect write permission plus a data-processing consent — onboarding friction and a support risk outside your control.",
+      "Health Connect reads are capped to ~last 30 days unless the app holds READ_HEALTH_DATA_HISTORY permission (Capgo exposes requestHistoryAccess) — plan for it or older data is invisible.",
+      "Google Fit is a dead end: no new developer signups since 2024-05-01, full EOL end of 2026 — any Google Fit code must be avoided/removed now.",
+      "Fitbit free tier is rate-limited to 150 requests/hour/user; a Personal-type Fitbit app can only touch the developer's own account, so multi-user Fitbit requires the Client/Server app type and per-user OAuth. Fitbit's activity-log write is a summary entry, not a full GPS/interval workout upload.",
+      "Google's migration guidance now also names a cloud 'Google Health API' for server-side integrations — distinct from on-device Health Connect; don't conflate the two if any cloud sync is planned.",
+      "Health Connect requires a published privacy policy surfaced in the permission dialog, and Android 8.0 (API 26+) minimum; devices below Android 14 need the user to install the Health Connect app from Play Store."
+    ]
+  },
+  "sessions": {
+    "searchAttempted": true,
+    "reusableAssets": [
+      {
+        "name": "Next.js + React 19 + Tailwind v4 booking-agent scaffold",
+        "whereFound": "C:\\Users\\JRWAL\\Claude Code Terminal\\booking-agent\\ (and near-identical plumber-booking-agent\\)",
+        "howToUse": "James's proven, repeatedly-shipped web-app template: Next 16.2.6, React 19.2.4, Tailwind v4 (@tailwindcss/postcss), TypeScript 5, @anthropic-ai/sdk, resend (email), @upstash/redis (state). Copy this as the starting scaffold rather than `npm create` from scratch — it matches his house style and is Vercel-ready. Re-skinnable exactly the way plumber-booking-agent was cloned from booking-agent."
+      },
+      {
+        "name": "Vercel one-command deploy pattern",
+        "whereFound": "Quiet Build session (local_956bd8ad) + memory reference_vercel-deploy-protection.md",
+        "howToUse": "Deploy from an UNLINKED folder with `vercel deploy --yes --prod` to get a PUBLIC *.vercel.app URL. Do NOT use `vercel project add` (creates PRIVATE projects → 404/401). Free Hobby plan. His standing deploy recipe for anything a user must reach."
+      },
+      {
+        "name": "vercel.json reference configs",
+        "whereFound": "freight-reconciliation-agent\\freight-auditor\\vercel.json and beautiful-websites-kit\\design-systems\\vercel.json",
+        "howToUse": "Working Vercel config examples to copy for build/routing settings."
+      },
+      {
+        "name": ".env house pattern (dotenv, per-project root)",
+        "whereFound": "photo-to-cutlist\\.env, hoa-doc-review\\.env, etc.",
+        "howToUse": "James's convention: per-project .env at project root, loaded via dotenv. hoa-doc-review\\.env also shows his Stripe wiring (STRIPE_SECRET_KEY + STRIPE_PRICE_ID) if the fitness app needs paid tiers."
+      }
+    ],
+    "apiKeysAvailable": [
+      {
+        "key": "ANTHROPIC_API_KEY (console billing key, sk-ant-)",
+        "location": "photo-to-cutlist\\.env, hoa-doc-review\\.env, freight-reconciliation-agent\\web\\.env, ai-visibility-kit\\.env, voice-receptionist\\.env — NOT a global env var per memory; copy from one of these. Verified live with claude-opus-4-8 (2026-06-18)."
+      },
+      {
+        "key": "OPENAI_API_KEY, PERPLEXITY_API_KEY, GROQ_API_KEY, SERPAPI_KEY",
+        "location": "ai-visibility-kit\\.env"
+      },
+      {
+        "key": "STRIPE_SECRET_KEY + STRIPE_PRICE_ID",
+        "location": "hoa-doc-review\\.env (reusable if fitness app needs payments)"
+      },
+      {
+        "key": "DEEPGRAM_API_KEY, ELEVENLABS_API_KEY, TWILIO_AUTH_TOKEN",
+        "location": "voice-receptionist\\.env (voice/SMS if ever needed)"
+      },
+      {
+        "key": "PRINTIFY_API_TOKEN, ETSY_SHARED_SECRET",
+        "location": "pod-machine\\.env"
+      }
+    ],
+    "priorScaffolds": [
+      "booking-agent (Next.js/React 19/Tailwind v4 — base template, deployed at *-booking-agent.vercel.app)",
+      "plumber-booking-agent (re-skin of booking-agent — proves clone-and-rebrand pattern)",
+      "electric-booking-agent.vercel.app (another re-skin)",
+      "Quiet Works lead-intake app (GitHub jrwalker502-pro/woodwork-lead-intake, PRIVATE, deployed 2026-06-02 — first shipped agent app)",
+      "Quiet Build sites (quietbuild.app — batch-built client sites on Vercel)",
+      "freight-reconciliation-agent/freight-auditor (Express + Anthropic SDK, has vercel.json)",
+      "hoa-doc-review (Anthropic SDK + Stripe wiring)"
+    ],
+    "notes": "IMPORTANT GAP: James has NO prior mobile-app, Capacitor, PWA, barcode, Supabase, or standalone-Vite work. Searches for 'Capacitor', 'Vite React scaffold', 'barcode', and 'PWA manifest service worker' all returned ZERO session hits. No Supabase project exists on this machine — Supabase appears only as third-party research mentions (Blotato/Agent Builder cost notes, a malware scan), never something James set up. If the fitness app needs Supabase or a native mobile shell, that is greenfield for him.\\n\\nWhat IS battle-tested: his web stack is consistently Next.js 16.2.6 + React 19.2.4 + Tailwind v4 + TypeScript 5 + @anthropic-ai/sdk, deployed to Vercel Hobby. If the fitness app can be a web app / PWA on that stack, clone booking-agent and re-skin it (plumber/electric clones prove the path). For persistence he has only shipped @upstash/redis (booking-agent) — no relational DB history, so Supabase/Postgres would be new ground.\\n\\nSession-search tools loaded and queried successfully across all requested terms, plus on-disk verification of .env variable NAMES and package.json deps. No secret values printed — only key names and file locations.\""
+  }
+}
