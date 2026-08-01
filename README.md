@@ -3,6 +3,12 @@
 A cross-platform personal fitness app (PC browser + Android) for James.
 Full architecture & roadmap: **[PLAN.md](PLAN.md)**.
 
+**Live (any computer):** https://app-nine-alpha-33.vercel.app — sign in with your
+app account; data is per-login and protected by row-level security.
+**Repo:** https://github.com/jrwalker502-pro/fitness-app (private)
+**Android:** sideload the APK (see below). **Cloud:** Supabase + a GitHub Action
+keep-alive so the free tier never auto-pauses.
+
 ## Status
 
 | Phase | What | State |
@@ -45,9 +51,26 @@ cd android && export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" && 
 Cloud: Supabase project `khzexornoqbkirykiibm` (schema in `supabase/schema.sql`,
 keys in `app/.env.local` — gitignored). Data is per-login; RLS keeps rows private.
 
-> ⚠️ **The free-tier project auto-pauses after ~7 days idle** (happened 2026-07-31). Either open
-> the app weekly, or enable the ready-made keep-alive — see `docs/keep-alive-setup.md`.
-> To un-pause: visit the Supabase dashboard and sign in; it restores in ~15s, no data lost.
+> ✅ **Auto-pause solved (2026-08-01).** The free tier pauses after ~7 days idle (it did on
+> 2026-07-31). `.github/workflows/supabase-keepalive.yml` now pings the DB every Mon + Thu
+> from GitHub's servers — verified live (`HTTP 200 / Project is awake`). See
+> `docs/keep-alive-setup.md`. If it ever does pause: open the Supabase dashboard and sign
+> in; it restores in ~15s with no data loss.
+
+## Deploying the web build
+
+```bash
+cd fitness-app/app
+npx vercel deploy --yes --prod \
+  --build-env VITE_SUPABASE_URL="$URL" --build-env VITE_SUPABASE_ANON_KEY="$KEY"
+```
+
+Two gotchas already handled, don't re-break them:
+- **Deployment Protection** defaults to ON for new projects → the URL 302s to Vercel SSO.
+  Turn it off at *Project → Settings → Deployment Protection* (needs a typed confirmation).
+- **Food search needs a server hop.** OFF 503-blocks browser User-Agents on `/cgi/search.pl`,
+  so production routes through `app/api/off.js` via a `vercel.json` rewrite. Do **not**
+  rename it to a `[...path].js` catch-all — that filename deploys but never routes (404).
 
 ## Branding assets
 
